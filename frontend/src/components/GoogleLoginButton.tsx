@@ -1,7 +1,25 @@
+import { useEffect, useRef, useState } from "react";
 import { GoogleLogin, type CredentialResponse } from "@react-oauth/google";
 import api from "../Api";
 
 const GoogleLoginButton = () => {
+    const ref = useRef<HTMLDivElement>(null);
+    const [width, setWidth] = useState(300);
+
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+
+        const update = () => {
+            setWidth(Math.min(400, Math.max(120, Math.floor(el.offsetWidth))));
+        };
+
+        update();
+        const observer = new ResizeObserver(update);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
     function onSuccess(codeResponse: CredentialResponse) {
         api.post("/auth/google", { code: codeResponse.credential })
             .then(_res => {
@@ -20,10 +38,11 @@ const GoogleLoginButton = () => {
     }
 
     return (
-        <div className="w-full justify-center flex cursor-pointer">
+        <div ref={ref} className="w-full justify-center flex cursor-pointer">
             <GoogleLogin
                 onSuccess={onSuccess}
                 onError={onError}
+                width={width.toString()}
             />
         </div>
     );
